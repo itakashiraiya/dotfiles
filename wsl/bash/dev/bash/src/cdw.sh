@@ -1,6 +1,6 @@
 cdw() {
     local root="/mnt/c"
-    local home="Users/vikto"
+    local home="Users/viktor"
 
     # If no arguments, go to home directory
     if [ -z "$1" ]; then
