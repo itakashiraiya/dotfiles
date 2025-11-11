@@ -1,0 +1,15 @@
+#!/bin/bash
+
+while true; do
+    i3-msg -t subscribe '[ "workspace" ]' | while read -r event; do
+        # Parse the JSON event to extract relevant information
+        current_workspace=$(echo "$event" | jq -r '.current.name')
+        previous_workspace=$(echo "$event" | jq -r '.old.name')
+
+        output=$(echo "$event" | jq -r '.current.output')
+
+        # Your custom logic here
+        echo "$output"
+        echo "Switched from workspace: $previous_workspace to $current_workspace"
+    done
+done
