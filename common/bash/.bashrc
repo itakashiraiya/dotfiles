@@ -6,6 +6,7 @@ XDG_CONFIG_HOME="$HOME/.config"
 PATH="$PATH:/usr/local/go/root/bin"
 PATH="$PATH:/usr/local/go/path/bin"
 export GOPATH="/usr/local/go/path"
+export GOTEL_OFF=1
 PATH="$PATH:$HOME/user-dirs/Apps"
 export PATH="$PATH:~/dev/bin"
 eval "$(luarocks path)"
