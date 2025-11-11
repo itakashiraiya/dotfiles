@@ -231,17 +231,17 @@ exec_always --no-startup-id /bin/bash -c "$HOME/.config/i3/exec"
 # start a terminal
 bindsym $mod+Return exec $term
 
-bindsym XF86AudioRaiseVolume exec amixer sset 'Master' 5%+
-bindsym XF86AudioLowerVolume exec amixer sset 'Master' 5%-
-bindsym XF86AudioMute exec amixer sset 'Master' toggle
+bindsym XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
+bindsym XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -5%
+bindsym XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
 
 bindsym XF86MonBrightnessUp exec sudo /usr/bin/brightnessctl s 10%+
 bindsym XF86MonBrightnessDown exec sudo /usr/bin/brightnessctl s 10%-
 
-bindsym XF86KbdBrightnessUp exec ~/.bin/kbdLight Up
-bindsym XF86KbdBrightnessDown exec ~/.bin/kbdLight Down
+bindsym XF86KbdBrightnessUp exec ~/dev/bin/kbdLight Up
+bindsym XF86KbdBrightnessDown exec ~/dev/bin/kbdLight Down
 
-bindsym XF86TouchpadToggle exec ~/.bin/touchpadToggle
+bindsym XF86TouchpadToggle exec ~/dev/bin/touchpadToggle
 
 bindsym Print exec flameshot full --clipboard
 bindsym Ctrl+Print exec flameshot gui
