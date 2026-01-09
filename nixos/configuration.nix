@@ -6,16 +6,8 @@
   lib,
   pkgs,
   ...
-}: let
-  myOverlay = self: super: {
-    # override x-terminal-emulator to launch kitty
-    x-terminal-emulator = super.writeShellScriptBin "x-terminal-emulator" ''
-      #!/usr/bin/env bash
-      exec kitty "$@"
-    '';
-  };
-in {
-  nixpkgs.overlays = [myOverlay];
+}: {
+  nix.settings.experimental-features = ["nix-command" "flakes"];
 
   services.udev.extraRules = ''
     SUBSYSTEM=="leds", KERNEL=="<kbd_led>", MODE="0660"
