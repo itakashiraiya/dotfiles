@@ -1,0 +1,1 @@
+../../../.config/dotfiles/common/bash/dev/bash/src/fzfcd.sh

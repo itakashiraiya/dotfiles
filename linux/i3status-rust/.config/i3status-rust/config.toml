@@ -1,0 +1,72 @@
+
+separator = "s"  # removes the "|" after this block
+# Basic settings
+interval = 5
+colors = true
+icons_format = "{icon}"  # plain
+
+# Net block - Wi‑Fi
+[[block]]
+block = "net"
+interval = 1
+device = "^w"
+# format = "W: $ssid $signal_strength $ip"
+format = "W:$bitrate/s $speed_down.eng(prefix:K)↓ $speed_up.eng(prefix:K)↑"
+inactive_format = "W: down"
+missing_format = "W: not available"
+
+# Net block - Ethernet
+[[block]]
+block = "net"
+# If you know your ethernet name, put it here, e.g. "enp0s25" or similar
+# format = "E: $bitrate Mbit/s"
+# command = "cat /sys/class/net/enp4s0f4u1u2/speed"
+command = "echo Hello World"
+format = "E: ss $speed_down.eng(prefix:K)↓ $speed_up.eng(prefix:K)↑"
+inactive_format = "E: down"
+missing_format = "E: none"
+
+[[block]]
+block = "custom"
+command = "cat /sys/class/net/enp4s0f4u1u2/speed"
+format = "E2: {} Mbit/s"
+
+[[block]]
+block = "custom"
+command = "cat /sys/class/net/enp4s0f4u1u2/speed 2>/dev/null | awk '{print \"E: \"$1\" Mbit/s\"}'"
+interval = 10
+
+[[block]]
+block = "custom"
+command = "echo Hello World"
+interval = 5
+
+# Battery block
+[[block]]
+block = "battery"
+format = "BAT: $percentage% $time_remaining"
+missing_format = ""  # hide if no battery
+
+# Disk (root)
+[[block]]
+block = "disk_space"
+path = "/"
+info_type = "available"
+format = "Disk: $available"
+
+# CPU load
+[[block]]
+block = "cpu"
+format = "CPU: $utilization"
+
+# Memory
+[[block]]
+block = "memory"
+format = "Mem:$mem_used.eng(prefix:M)/$mem_total.eng(prefix:M)"
+format_alt = "Swap: $swap_used.eng(prefix:M) / $swap_total.eng(prefix:M)"
+
+# Time
+[[block]]
+block = "time"
+interval = 1
+format = "$timestamp.datetime(f:'%Y-%m-%d %H:%M:%S')"

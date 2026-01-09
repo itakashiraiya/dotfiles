@@ -1,0 +1,254 @@
+#!/usr/bin/env lua
+
+local lfs = require("lfs")
+
+local debug_mode = false
+
+for index, value in ipairs(arg) do
+	if value == "--debug" then
+		debug_mode = true
+		table.remove(arg, index)
+		break
+	end
+end
+
+local my_err
+if debug_mode then
+	my_err = error
+else
+	---@param message string
+	---@param code integer?
+	my_err = function(message, code)
+		io.output(io.stderr)
+		io.write(message .. "\n")
+		os.exit(code or 255)
+	end
+end
+
+local my_ass
+if debug_mode then
+	my_ass = assert
+else
+	---@generic T
+	---@param v T
+	---@param message string
+	---@param code integer?
+	---@return T
+	my_ass = function(v, message, code)
+		if not v then
+			my_err(message, code)
+		end
+		return v
+	end
+end
+
+local function mkdir_p(path)
+	local current = ""
+	for part in path:gmatch("[^/]+") do
+		current = current .. "/" .. part
+		local mode = lfs.attributes(current, "mode")
+		if not mode then
+			local ok, err = lfs.mkdir(current)
+			if not ok then
+				return nil, err
+			end
+		elseif mode ~= "directory" then
+			return nil, "Element in path exists, but is not a directory"
+		end
+	end
+	return true
+end
+
+local NAME = "webapps"
+local HOME = my_ass(os.getenv("HOME"), "HOME env var not set!")
+local SHARE = HOME .. "/.local/share/" .. NAME
+local PROFILES = SHARE .. "/profiles"
+
+local function display_name(name)
+	return name:sub(1, 1):upper() .. name:sub(2):lower()
+end
+
+local function class_name(name)
+	return "Firefox-" .. display_name(name)
+end
+
+local function get_profile(name)
+	return ("%s/%s"):format(PROFILES, name)
+end
+
+local webapps = {}
+local valid_flags = { a = "alias", f = "function", e = { "export", "execute" }, c = "command", r = "regenerate" }
+local flags = {}
+local url_exceptions = {
+	spotify = "https://open.spotify.com/",
+}
+
+local function set_flag(flag)
+	if flags[flag] then
+		my_err("Flag set twice: " .. flag)
+	end
+	flags[flag] = true
+end
+
+---@param opt string
+local function parse_opt(opt)
+	local err_msg = 'Unknown option "--' .. opt .. '"'
+	local rhs = valid_flags[opt:sub(1, 1)]
+	if not rhs then
+		my_err(err_msg)
+	end
+	if type(rhs) == "string" then
+		_ = opt == rhs and set_flag(opt) or my_err(err_msg)
+	elseif type(rhs) == "table" then
+		for _, v in ipairs(rhs) do
+			if opt == v then
+				set_flag(opt)
+				return
+			end
+		end
+		my_err(err_msg)
+	else
+		error("valid_flags entry has type different from string and table!! Internal bug, please report.")
+	end
+end
+
+---comment
+---@param opt string
+local function parse_opt_short(opt)
+	for c in opt:gmatch(".") do
+		if type(valid_flags[c]) == "string" then
+			set_flag(valid_flags[c])
+		elseif type(valid_flags[c]) == "table" then
+			my_err("Use full option instead, one of [" .. table.concat(valid_flags[c], ", ") .. "]")
+		else
+			error("valid_flags entry has type different from string and table!! Internal bug, please report.")
+		end
+	end
+end
+
+---comment
+---@param name string
+local function parse_arg(name)
+	if not name:match("^[a-zA-Z][a-zA-Z0-9_-]*$") then
+		my_err("Webapps must be alphanumeric: " .. name)
+	end
+	name = name:lower()
+	my_ass(not webapps[name], "Duplicate webapp names")
+
+	local profile = get_profile(name)
+
+	local class = class_name(name)
+	local url = url_exceptions[name] or ("https://" .. name .. ".com/app")
+	webapps[name] = ("firefox --profile %q --no-remote --new-window --class %q %q"):format(profile, class, url)
+end
+
+local user_passed_webapps = false
+for _, arg in ipairs(arg) do
+	if arg:match("^%-") then
+		if arg:sub(2, 2) == "-" then
+			parse_opt(arg:sub(3))
+		else
+			parse_opt_short(arg:sub(2))
+		end
+	else
+		user_passed_webapps = true
+		parse_arg(arg)
+	end
+end
+
+my_ass(user_passed_webapps, "No webapps specified!")
+my_ass(flags["function"] or not flags.export, "Export flag can only be set with function flag!")
+my_ass(not flags["function"] or not flags.alias, "Can't generate functions and alias's at the same time!")
+
+local function write_cond(path, content)
+	if lfs.attributes(path, "size") then
+		if not flags.regenerate then
+			return
+		end
+		local file = my_ass(io.open(path, "r"))
+		local read = file:read("*a")
+		if read == content then
+			return
+		end
+		io.write('This will overwrite file "' .. path .. '". Continue? (y/N): ')
+		if io.read() ~= "y" then
+			my_err("Aborted!")
+		end
+	end
+	local file = my_ass(io.open(path, "w"))
+	file:write(content)
+	file:close()
+end
+
+local function generate(name, cmd)
+	local profile = get_profile(name)
+	local desktop = ("%s/.local/share/applications/ff-webapp-%s.desktop"):format(HOME, name)
+	my_ass(mkdir_p(profile .. "/chrome"))
+	my_ass(mkdir_p(desktop:gsub("/[^/]*$", "")))
+
+	write_cond(profile .. "/user.js", 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);')
+
+	write_cond(
+		profile .. "/chrome/userChrome.css",
+		[[
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#titlebar {
+ visibility: collapse !important;
+}
+#navigator-toolbox {
+ border: none !important;
+ margin-top: -1px !important;
+}
+#appMenu-fxa-label,
+#appMenu-default-browser-button,
+#appMenu-whatsnew-button {
+ display: none !important;
+}
+]]
+	)
+
+	write_cond(
+		desktop,
+		([[
+[Desktop Entry]
+Type=Application
+Name=%s
+Exec=%s
+Icon=firefox
+Terminal=false
+StartupWMClass=%s
+]]):format(display_name(name), cmd:gsub("\n", " "), class_name(name))
+	)
+end
+
+for app, cmd in pairs(webapps) do
+	generate(app, cmd)
+end
+
+local exec = function() end
+if flags["function"] then
+	exec = function(name, cmd)
+		io.write(name .. "() { " .. cmd .. " }\n")
+		if flags.export then
+			io.write("export -f " .. name .. "\n")
+		end
+	end
+elseif flags.alias then
+	exec = function(name, cmd)
+		io.write(("alias %s=%q"):format(name, cmd))
+	end
+elseif flags.command then
+	exec = function(_, cmd)
+		io.write(cmd)
+	end
+elseif flags.execute then
+	exec = function(_, cmd)
+		os.execute(cmd .. "&")
+	end
+end
+
+for name, cmd in pairs(webapps) do
+	exec(name, cmd)
+end

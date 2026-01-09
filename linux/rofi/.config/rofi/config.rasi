@@ -1,0 +1,36 @@
+* {
+	black: #000000;
+	dark-gray: #1c2023;
+	blue-gray: #919ba0;
+	gray: #a4a4a4;
+	// red: #f43753;
+	// blue: #49bbfb;
+	// orange: #e29a49;
+
+	lightbg: var(dark-gray);
+	lightfg: var(blue-gray);
+	background: var(black);
+	foreground: var(gray);
+	top-text: var(gray);
+	// lightbg: var(black);
+	// lightfg: var(black);
+	// background: var(black);
+	// foreground: var(black);
+	// top-text: var(black);
+}
+
+num-rows {
+	text-color: var(top-text);
+}
+
+num-filtered-rows {
+	text-color: var(top-text);
+}
+
+textbox-num-sep {
+	text-color: var(top-text);
+}
+
+entry {
+	placeholder-color: var(top-text);
+}

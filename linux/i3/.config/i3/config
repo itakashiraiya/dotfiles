@@ -54,7 +54,8 @@ bindsym $mod+Shift+q kill
 # start dmenu (a program launcher)
 #bindsym $mod+d exec --no-startup-id dmenu_run
 # A more modern dmenu replacement is rofi:
-bindcode $mod+40 exec "rofi -modi drun,run -show drun"
+# bindcode $mod+40 exec "rofi -modi drun,run -show drun"
+bindsym $mod+d exec "rofi -modi drun,run -show drun"
 # There also is i3-dmenu-desktop which only displays applications shipping a
 # .desktop file. It is a wrapper around dmenu, so you need that installed.
 # bindcode $mod+40 exec --no-startup-id i3-dmenu-desktop
@@ -193,6 +194,8 @@ bar {
         mode hide
 
         status_command i3status
+        # separator_symbol " "
+        # separator_block_width 0
 }
 
 
@@ -200,34 +203,22 @@ default_border none
 
 set $term alacritty
 
-set $app1 $term
-set $app2 firefox
-set $app3 echo
-set $app4 discord
-set $app5 spotify
-set $app6 echo
-set $app7 echo
-set $app8 echo
-set $app9 echo
-set $app10 echo
+set $browser firefox --profile "$HOME/.mozilla/firefox/my-default/"
+set $disc discord
+set $spot spotify
 
 assign [class="Alacritty"] $ws1
-assign [class="Firefox"] $ws2
-assign [class="Discord"] $ws4
+assign [class="firefox"] $ws2
+for_window [class="Discord"] move to workspace $ws4
 for_window [class="Spotify"] move to workspace $ws5
 
 exec --no-startup-id $term
-exec --no-startup-id $app2
-exec --no-startup-id $app3
-exec --no-startup-id $app4
-exec --no-startup-id $app5
-exec --no-startup-id $app6
-exec --no-startup-id $app7
-exec --no-startup-id $app8
-exec --no-startup-id $app9
-exec --no-startup-id $app10
+exec --no-startup-id $browser
+exec --no-startup-id $disc
+exec --no-startup-id $spot
 
-exec_always --no-startup-id /bin/bash -c "$HOME/.config/i3/exec"
+# exec_always --no-startup-id /bin/bash -c "$HOME/.config/i3/exec &"
+exec_always --no-startup-id "$HOME/.config/i3/exec &"
 # start a terminal
 bindsym $mod+Return exec $term
 
@@ -238,6 +229,7 @@ bindsym XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
 bindsym XF86MonBrightnessUp exec sudo /usr/bin/brightnessctl s 10%+
 bindsym XF86MonBrightnessDown exec sudo /usr/bin/brightnessctl s 10%-
 
+exec_always --no-startup-id ~/dev/bin/kbdLight Up
 bindsym XF86KbdBrightnessUp exec ~/dev/bin/kbdLight Up
 bindsym XF86KbdBrightnessDown exec ~/dev/bin/kbdLight Down
 

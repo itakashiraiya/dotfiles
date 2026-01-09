@@ -1,0 +1,25 @@
+[Desktop Entry]
+Actions=new-private-window;new-window;profile-manager-window
+Categories=Network;WebBrowser
+Exec=sh -c 'firefox --profile /home/viktor/.mozilla/firefox/my-default --name firefox "$@"' dummy %U
+GenericName=Web Browser
+Icon=firefox
+MimeType=text/html;text/xml;application/xhtml+xml;application/vnd.mozilla.xul+xml;x-scheme-handler/http;x-scheme-handler/https
+Name=Firefox
+StartupNotify=true
+StartupWMClass=firefox
+Terminal=false
+Type=Application
+Version=1.4
+
+[Desktop Action new-private-window]
+Exec=sh -c 'firefox --profile /home/viktor/.mozilla/firefox/my-default --private-window"$@"' dummy %U
+Name=New Private Window
+
+[Desktop Action new-window]
+Exec=sh -c 'firefox --profile /home/viktor/.mozilla/firefox/my-default --new-window"$@"' dummy %U
+Name=New Window
+
+[Desktop Action profile-manager-window]
+Exec=firefox --ProfileManager
+Name=Profile Manager
