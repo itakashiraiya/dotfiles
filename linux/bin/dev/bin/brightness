@@ -31,13 +31,19 @@ if [ -z "$SEL" ]; then
     exit 0
 fi
 
+if [[ $SEL =~ ^([0-9]+)%([+-]?)$ ]]; then
+    per=${BASH_REMATCH[1]}
+    (( per > 100 )) && echo "Percentage has to be smaller or equal to 100" && exit 1
+    SEL=$(( max * per / 100 ))${BASH_REMATCH[2]}
+fi
+
 if [[ $SEL =~ ^[Mm]ax$ ]]; then new=$max
 elif [[ $SEL =~ ^[Mm]in$ ]]; then new=0
 elif [[ $SEL =~ ^[Uu]p$ ]]; then new=$(( curr + 1 ))
 elif [[ $SEL =~ ^[Dd]own$ ]]; then new=$(( curr - 1 ))
 elif [[ $SEL =~ ^[0-9]+$ ]]; then new=$SEL
-elif [[ $SEL =~ ^\+[0-9]+$ ]]; then new=$(( curr + ${SEL#+} ))
-elif [[ $SEL =~ ^-[0-9]+$ ]]; then new=$(( curr - ${SEL#-} ))
+elif [[ $SEL =~ ^([0-9]+)\+$ ]]; then new=$(( curr + ${BASH_REMATCH[1]}))
+elif [[ $SEL =~ ^([0-9]+)-$ ]]; then new=$(( curr - ${BASH_REMATCH[1]}))
 else echo "Invalid selection!"; exit 1; fi
 
 (( new < 0 )) && new=0
