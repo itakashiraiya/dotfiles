@@ -2,13 +2,27 @@
 
 local lfs = require("lfs")
 
+local valid_flags =
+	{ a = "alias", f = "function", e = { "export", "execute" }, c = "command", r = "regenerate", y = "yes", n = "no" }
 local debug_mode = false
 
 for index, value in ipairs(arg) do
 	if value == "--debug" then
 		debug_mode = true
 		table.remove(arg, index)
-		break
+	elseif value == "--help" or value == "-h" then
+		local sep = ", "
+		local ret = "webapp args: ["
+		for _, flag_s in pairs(valid_flags) do
+			if type(flag_s) == "string" then
+				ret = ret .. flag_s .. sep
+			elseif type(flag_s) == "table" then
+				ret = ret .. table.concat(flag_s, sep) .. sep
+			end
+		end
+		ret = ret:sub(1, ret:len() - sep:len()) .. "]\n"
+		io.write(ret)
+		return
 	end
 end
 
@@ -77,7 +91,6 @@ local function get_profile(name)
 end
 
 local webapps = {}
-local valid_flags = { a = "alias", f = "function", e = { "export", "execute" }, c = "command", r = "regenerate" }
 local flags = {}
 local url_exceptions = {
 	spotify = "https://open.spotify.com/",
@@ -121,7 +134,13 @@ local function parse_opt_short(opt)
 		elseif type(valid_flags[c]) == "table" then
 			my_err("Use full option instead, one of [" .. table.concat(valid_flags[c], ", ") .. "]")
 		else
-			error("valid_flags entry has type different from string and table!! Internal bug, please report.")
+			error(
+				"valid_flags entry has type <"
+					.. type(valid_flags[c])
+					.. "> and value <"
+					.. valid_flags[c]
+					.. ">!! Internal bug, please report."
+			)
 		end
 	end
 end
@@ -160,6 +179,18 @@ my_ass(user_passed_webapps, "No webapps specified!")
 my_ass(flags["function"] or not flags.export, "Export flag can only be set with function flag!")
 my_ass(not flags["function"] or not flags.alias, "Can't generate functions and alias's at the same time!")
 
+local function prompt_user(question)
+	if flags.yes then
+		return
+	elseif flags.no then
+		my_err("Aborted!")
+	end
+	io.write(question .. " (y/N): ")
+	if io.read() ~= "y" then
+		my_err("Aborted!")
+	end
+end
+
 local function write_cond(path, content)
 	if lfs.attributes(path, "size") then
 		if not flags.regenerate then
@@ -170,10 +201,7 @@ local function write_cond(path, content)
 		if read == content then
 			return
 		end
-		io.write('This will overwrite file "' .. path .. '". Continue? (y/N): ')
-		if io.read() ~= "y" then
-			my_err("Aborted!")
-		end
+		prompt_user('This will overwrite file "' .. path .. '". Continue?')
 	end
 	local file = my_ass(io.open(path, "w"))
 	file:write(content)
@@ -186,25 +214,35 @@ local function generate(name, cmd)
 	my_ass(mkdir_p(profile .. "/chrome"))
 	my_ass(mkdir_p(desktop:gsub("/[^/]*$", "")))
 
-	write_cond(profile .. "/user.js", 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);')
+	write_cond(
+		profile .. "/user.js",
+		-- WARN: this doesnt work! 'user_pref("media.navigator.permission.disabled", true);'
+		--
+		-- user_pref("dom.popup_allowed_events", "click dblclick mousedown pointerdown");
+		[[
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+user_pref("media.getusermedia.screensharing.enabled", true);
+user_pref("browser.shell.checkDefaultBrowser", false);
+]]
+	)
 
 	write_cond(
 		profile .. "/chrome/userChrome.css",
 		[[
-#TabsToolbar,
-#nav-bar,
-#PersonalToolbar,
-#titlebar {
+#TabsToolbar {
  visibility: collapse !important;
+}
+#urlbar,
+#nav-bar-customization-target,
+#nav-bar {
+ min-height: 0 !important;
+ max-height: 0 !important;
+ height: 0 !important;
+ overflow: hidden !important;
+ padding: 0 !important;
 }
 #navigator-toolbox {
  border: none !important;
- margin-top: -1px !important;
-}
-#appMenu-fxa-label,
-#appMenu-default-browser-button,
-#appMenu-whatsnew-button {
- display: none !important;
 }
 ]]
 	)
