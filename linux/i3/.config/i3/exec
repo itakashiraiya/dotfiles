@@ -10,7 +10,7 @@ done
 
 setxkbmap -layout gb,se,pt -option 'grp:alt_shift_toggle'
 picom --backend glx &
-feh --bg-scale "$HOME/user-dirs/wallpapers/.excluded/none.png"
+feh --bg-scale "$HOME/user-dirs/wallpapers/lol"
 
 wait_for "xinput"
 mouse_name="Logitech G502 HERO Gaming Mouse"
