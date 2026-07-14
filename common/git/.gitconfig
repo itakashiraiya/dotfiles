@@ -5,3 +5,14 @@
 	defaultBranch = master
 [core]
 	autocrlf = input
+[color "status"]
+	changed = red black
+	untracked = red black
+	unmerged = red black
+	added = green black
+	updated = green black
+[color "diff"]
+	old = red black
+	deleted = red black
+	new = green black
+	inserted = green black
