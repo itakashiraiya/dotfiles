@@ -1,0 +1,12 @@
+map = {
+	{
+		cmt="#default=\".config/$src\"",
+		src="nvim",
+		dst="~/.config/nvim",
+	},
+	{
+		src="i3",
+		dst="~/.config/i3",
+		groups=["laptop"],
+	},
+}

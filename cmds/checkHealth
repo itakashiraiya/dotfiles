@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+CMD_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+"$CMD_DIR/helpers/checkFilemap"
+"$CMD_DIR/helpers/checkSymlinks"

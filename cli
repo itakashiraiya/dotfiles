@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+HELP_MSG="CLI for dotiles manager.
+  $0 help : print this message.
+  $0 link : symlink the dotfiles.
+  $0 checkHealth : check the status of structure and links."
+
+printf_c() {
+	printf "\033[$2m$1\033[0m"
+	# printf "\033[%sm%s\033[0m" "$2" "$1"
+}
+
+MAIN_DIR="$(cd "$(dirname "$0")" && pwd)"
+CMDS_DIR="$MAIN_DIR/cmds"
+
+run_cmd() {
+	local cmd="$1"
+	if [[ -x "$CMDS_DIR/$cmd" ]]; then
+		"$CMDS_DIR/$cmd"
+	else
+		echo "Error: command '$cmd' not found or not executable in $CMDS_DIR" >&2
+		exit 1
+	fi
+}
+
+xport() {
+	local items=("$@")
+	for i in "${items[@]}"; do
+		export "$i"
+	done
+}
+
+case "$1" in
+link|checkHealth) xport "MAIN_DIR" "run_cmd"; run_cmd "$1" ;;
+*) if [ "$1" != "help" ]; then echo "Unkown Command!"; fi; echo "$HELP_MSG" ;;
+esac
+

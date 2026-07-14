@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+
+if [ "$(run_cmd checkSyntax &1>/dev/null)" -eq 1 ]; then
+	exit 1
+fi

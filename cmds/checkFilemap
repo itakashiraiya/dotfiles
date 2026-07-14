@@ -1,0 +1,54 @@
+#!/usr/bin/env sh
+FILES_DIR="$MAIN_DIR/files"
+FILEMAP_PATH="$MAIN_DIR/filemap"
+
+if [ -r "$FILEMAP_PATH" ] && [ -r "$FILES_DIR" ]; then
+	filemap="$(cat "$FILEMAP_PATH")"
+	files="$(find "$FILES_DIR" -type f | sed "s|^$FILES_DIR/||")"
+else
+	printf_c "Error, base path wrong: $MAIN_DIR\n" 31
+	exit 1
+fi
+
+collisions="{}"
+
+check_file() {
+	file="$1"
+	mapped="$(echo "$filemap" | jq ".map[\"$file\"]")"
+	if [ "$mapped" = "null" ]; then
+		looseFiles="$looseFiles '$file'"
+	else
+		collisions="$(echo "$collisions" | jq ".[$mapped] = (.[$mapped] // []) + [\"$file\"]")"
+	fi
+}
+
+# POSIX compliance for: tmpfile=$(mktemp)
+tmpfile=${TMPDIR:-/tmp}/check.$$.$RANDOM
+(umask 077 && >"$tmpfile")
+
+echo "$files" > "$tmpfile"
+
+while IFS= read -r file; do
+	check_file "$file"
+done < "$tmpfile"
+
+rm -f "$tmpfile"
+
+# TODO: check if valid check
+collisions="$(echo "$collisions" | jq 'del(.[] | select(length != 2))')"
+[ "$collisions" = "{}" ] && collisions=""
+
+if [ -z "$looseFiles" ] && [ -z "$collisions" ]; then
+	printf_c "No problems!\n" 32
+else
+	if [ -n "$looseFiles" ]; then
+		>&2 printf_c "Loose Files:$looseFiles\n" 33
+		exit 1
+	fi
+	if [ -n "$collisions" ]; then
+		>&2 printf_c "Collisions:" 31
+		ret="$(echo "$collisions" | jq -r 'to_entries[] | "\n  target: \(.key)\n    conflicting files: \(.value)\n"')"
+		>&2 printf_c "$ret" 33
+		exit 1
+	fi
+fi
