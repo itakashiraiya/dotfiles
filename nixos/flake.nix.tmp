@@ -1,0 +1,62 @@
+{
+  description = "nixos config";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
+
+  outputs = {
+    self,
+    nixpkgs,
+    nixpkgs-unstable,
+  }: let
+    system = "x86_64-linux";
+  in {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      inherit system;
+
+      modules = [
+        ./configuration.nix
+      ];
+
+      specialArgs = {
+        inputs = {
+          inherit nixpkgs nixpkgs-unstable;
+        };
+      };
+    };
+  };
+}
+# {
+#   description = "Flake wrapper for my current NixOS system";
+#
+#   inputs = {
+#     pkgsStable.url = "github:NixOS/nixpkgs/nixos-25.05"; # pick whatever you want
+#     pkgsUnstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+#     # pkgsByLinks.url = "path:./linkpkgs";
+#   };
+#   outputs = {
+#     pkgsStable,
+#     pkgsUnstable,
+#     ...
+#   }: let
+#     system = "x86_64-linux";
+#     stablePkgs = import pkgsStable {inherit system;};
+#     unstablePkgs = import pkgsUnstable {inherit system;};
+#   in {
+#     nixosConfigurations."nixos" = pkgsStable.lib.nixosSystem {
+#       system = "x86_64-linux";
+#       modules = [
+#         stablePkgs.nixosModules.readOnlyPkgs
+#         ./configuration.nix
+#       ];
+#       nixpkgs.pkgs = pkgsStable;
+#       # specialArgs = {
+#       #   pkgs = stablePkgs;
+#       #   # pkgsUnstable = unstablePkgs;
+#       # }; # makes `self` available in overlays if needed
+#     };
+#   };
+# }
+

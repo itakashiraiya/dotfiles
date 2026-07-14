@@ -12,33 +12,42 @@
   unstable = import (builtins.fetchTarball {
     url = "https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz";
   }) {system = pkgs.system;};
+  # unstable = import inputs.nixpkgs-unstable {system = pkgs.system;};
+  myTex = pkgs.texlive.combine {inherit (pkgs.texlive) scheme-medium latexmk bibtex biber;};
   mapChosen = packages: builtins.concatLists (map (lang: packages.${lang} or []) chosen_languages);
   chosen_languages = [
-    "nix"
-    "c"
-    "lua"
-    "rust"
-    "ocaml"
     "java"
-    "kotlin"
+    "latex"
+    "lua"
+    "nix"
+    "ocaml"
     "zig"
+    # "c"
+    # "js"
+    # "kotlin"
+    # "rust"
   ];
   nvim-tools = with pkgs; {
-    nix = [nil alejandra];
     c = [clang clang-tools];
-    lua = [lua-language-server stylua];
-    rust = [rustup];
-    ocaml = [ocamlPackages.ocaml-lsp ocamlformat];
     java = [jdt-language-server];
+    js = [typescript-language-server];
     kotlin = [kotlin-language-server];
+    latex = [myTex tree-sitter nodejs];
+    lua = [lua-language-server stylua];
+    nix = [nil alejandra];
+    ocaml = [ocamlPackages.ocaml-lsp ocamlformat];
+    rust = [rustup];
+    zig = [zls];
   };
   language-tools = with pkgs; {
     c = [clang];
-    ocaml = [opam gnumake];
-    rust = [rustup];
-    lua = [lua54Packages.lua lua54Packages.luarocks gcc];
     java = [jdk gradle];
-    kotlin = [jdk gradle];
+    kotlin = [jdk17 gradle];
+    latex = [zathura zathuraPkgs.zathura_pdf_poppler];
+    lua = [lua54Packages.lua lua54Packages.luarocks gcc];
+    ocaml = [opam ocaml dune_3 gnumake ocamlPackages.ppx_enumerate ocamlPackages.findlib];
+    rust = [rustup];
+    zig = [zig];
   };
   tools = with pkgs; [
     git
@@ -48,13 +57,30 @@
     fzf
     jq
     zsh
+    psmisc
+
+    parted
+    exfat
+    pacman
+
+    #uni
+    maven
+    docker
+    protobuf
+    protoc-gen-grpc-java
   ];
 in {
+  imports = [./steam.nix ./games.nix];
   # users.defaultUserShell = pkgs.zsh;
   # users.extraUsers."nixos" = {
   #   shell = pkgs.zsh;
   # };
-
+  virtualisation.docker = {
+    enable = true;
+    enableOnBoot = false;
+    # Optional: if you want rootless mode instead
+    # rootless = { enable = true; setSocketVariable = true; };
+  };
   # programs.zsh.enable = true;
   environment.variables.EDITOR = "nvim";
   environment.variables.VISUAL = "nvim";

@@ -2,8 +2,8 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 {
-  config,
-  lib,
+  # config,
+  # lib,
   pkgs,
   ...
 }: {
@@ -106,10 +106,11 @@
 
   # services.plymouth.enable = false;
 
+  users.groups.storage = {};
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.viktor = {
     isNormalUser = true;
-    extraGroups = ["wheel" "video" "audio" "input"]; # Enable ‘sudo’ for the user.
+    extraGroups = ["wheel" "video" "audio" "input" "docker" "storage"]; # Enable ‘sudo’ for the user.
     #   packages = with pkgs; [
     #     tree
     #   ];
@@ -164,7 +165,14 @@
     gcc
     i3
     i3status
+    # xorg.xhost
+    # openssl
+    # nss
+    # nss.tools
   ];
+  # nixpkgs.config.permittedInsecurePackages = [
+  #   "electron-36.9.5"
+  # ];
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
