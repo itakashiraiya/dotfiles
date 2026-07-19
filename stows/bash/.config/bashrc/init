@@ -15,7 +15,7 @@ export TERM=xterm-256color
 BASH_DIR="$(realpath "$(dirname "${BASH_SOURCE[0]}")")"
 
 webapps=(discord spotify)
-eval "$(webapp ${webapps[@]} -a)"
+eval "$(webapp ${webapps[@]} -a 2>/dev/null)"
 
 alias harb="~/dev/lua/harbonizer/init.lua"
 
@@ -136,4 +136,4 @@ fi
 
 # opam configuration
 test -r /home/viktor/.opam/opam-init/init.sh && . /home/viktor/.opam/opam-init/init.sh > /dev/null 2> /dev/null || true
-. "$HOME/.cargo/env"
+. "$HOME/.cargo/env" 2>/dev/null
