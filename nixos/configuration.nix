@@ -147,10 +147,9 @@
   # hardware.opengl.driSupport = true;
   hardware.graphics.enable32Bit = true;
 
-  # export LD_LIBRARY_PATH=${pkgs.libGL}/lib/;
+  # works!!
   environment.variables = {
-    LD_LIBRARY_PATH = "asalamaleko";
-    WOW = "wiw";
+    LD_LIBRARY_PATH = "${pkgs.libGL}/lib";
   };
 
   environment.systemPackages = with pkgs; [

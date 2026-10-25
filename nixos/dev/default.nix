@@ -18,12 +18,13 @@
   chosen_languages = [
     "java"
     "latex"
+    "llvm"
     "lua"
     "nix"
     "ocaml"
     "zig"
-    # "c"
-    # "js"
+    "c"
+    "js"
     # "kotlin"
     # "rust"
   ];
@@ -41,9 +42,10 @@
   };
   language-tools = with pkgs; {
     c = [clang];
-    java = [jdk gradle];
+    java = [unstable.jdk25 unstable.gradle];
     kotlin = [jdk17 gradle];
     latex = [zathura zathuraPkgs.zathura_pdf_poppler];
+    llvm = [libllvm];
     lua = [lua54Packages.lua lua54Packages.luarocks gcc];
     ocaml = [opam ocaml dune_3 gnumake ocamlPackages.ppx_enumerate ocamlPackages.findlib];
     rust = [rustup];
@@ -70,6 +72,9 @@
     protoc-gen-grpc-java
   ];
 in {
+  _module.args = {
+    inherit unstable;
+  };
   imports = [./steam.nix ./games.nix];
   # users.defaultUserShell = pkgs.zsh;
   # users.extraUsers."nixos" = {
@@ -81,6 +86,9 @@ in {
     # Optional: if you want rootless mode instead
     # rootless = { enable = true; setSocketVariable = true; };
   };
+
+  services.openssh.enable = false;
+
   # programs.zsh.enable = true;
   environment.variables.EDITOR = "nvim";
   environment.variables.VISUAL = "nvim";
