@@ -33,11 +33,27 @@ else
 	xrandr --output "$hdmi_monitor" --off --output "$laptop_monitor" --auto
 fi
 
+TIMEOUT=240
 FLAG="/run/user/$(id -u)/feh-is-looping"
-if [ ! -f "$FLAG" ]; then
-	touch "$FLAG"
-	while true; do
-		feh --bg-scale --randomize "$HOME/user-dirs/wallpapers/lol"
-		sleep 240
-	done &
-fi
+
+is_timedout() {
+	[ -f "$FLAG" ] || return 0
+	(( "$(date +%s)" - "$(<"$FLAG")" > $TIMEOUT - 10 ))
+}
+
+while is_timedout; do
+	FLAG_TIME="$(cat "$FLAG")"
+	CURR_TIME="$(date +%s)"
+	feh --bg-scale --randomize "$HOME/user-dirs/wallpapers/lol"
+	echo "$CURR_TIME" > "$FLAG"
+	sleep $TIMEOUT
+	[ -f "$FLAG" ] || exit
+done
+
+# if [ ! -f "$FLAG" || "$(cat "$FLAG")" ==  ]; then
+# 	touch "$FLAG"
+# 	while true; do
+# 		feh --bg-scale --randomize "$HOME/user-dirs/wallpapers/lol"
+# 		sleep $TIMEOUT
+# 	done &
+# fi
